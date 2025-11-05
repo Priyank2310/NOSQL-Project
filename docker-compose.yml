@@ -1,0 +1,39 @@
+version: "3.8"
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: bookstore_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.0
+    container_name: bookstore_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  cassandra:
+    image: cassandra:4.1
+    container_name: bookstore_cassandra
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: "BookstoreCluster"
+      CASSANDRA_NUM_TOKENS: 256
+      CASSANDRA_BROADCAST_ADDRESS: "127.0.0.1"
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "describe cluster"]
+      interval: 30s
+      timeout: 30s
+      retries: 10
+    restart: unless-stopped
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+
+volumes:
+  mongo_data:
+  cassandra_data:
